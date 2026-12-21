@@ -57,6 +57,19 @@ printf '1\n00:00:00,000 --> 00:00:00,900\nHello\n' > "$TMP/eng.srt"
 	-metadata album="Test Album" -metadata track="3/12" -metadata genre="Documentary" -metadata date="2026" \
 	tags.mkv
 
+# mjpeg.avi: Motion JPEG as the only video stream, like camera clips → seeked like any video, not a still
+"${FF[@]}" \
+	-f lavfi -i "testsrc2=size=160x120:rate=1:duration=10" \
+	-c:v mjpeg -q:v 31 -an \
+	mjpeg.avi
+
+# audio-cover.mkv: audio with one cover attachment as the only video stream → the cover is the thumbnail (no seek)
+"${FF[@]}" \
+	-f lavfi -i "sine=frequency=440:duration=10" \
+	-c:a aac -b:a 16k -ac 1 \
+	-attach "$TMP/cover.jpg" -metadata:s:t:0 mimetype=image/jpeg -metadata:s:t:0 filename=cover.jpg \
+	audio-cover.mkv
+
 # audio-only.mkv: video extension, no video stream → no thumbnail
 "${FF[@]}" \
 	-f lavfi -i "sine=frequency=440:duration=1" \

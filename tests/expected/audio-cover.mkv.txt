@@ -1,0 +1,33 @@
+== Tabs: General, Audio, Cover Art
+[file] audio-cover.mkv
+
+== General
+Media Type: Video
+Mime Type: video/matroska
+Format: Matroska / WebM [matroska,webm]
+Duration: 00:00:10
+Bitrate: 19 Kbps
+File Size: 24 KB
+
+== Audio
+[Audio [0:0]]
+Codec: AAC (Advanced Audio Coding) [aac]
+Profile: LC
+Sample Format: fltp
+Sample Rate: 44100
+Channels: 1
+Channel Layout: mono
+
+== Cover Art
+[Cover Art [1:0]]
+Codec: Motion JPEG [mjpeg]
+File Name: cover.jpg
+Profile: Baseline
+Duration: 00:00:10
+Width / Height: 100 x 150
+Sample Aspect Ratio: 1
+Display Aspect Ratio: 0.667
+Picture Format: yuvj420p
+(preview: 100x150)
+
+== Thumbnail: v:0, still image, 214x320

@@ -1,0 +1,24 @@
+== Tabs: General, Video
+[file] mjpeg.avi
+
+== General
+Media Type: Video
+Mime Type: video/avi
+Format: AVI (Audio Video Interleaved) [avi]
+Duration: 00:00:10
+Bitrate: 18 Kbps
+File Size: 23 KB
+
+== Video
+[Video [0:0]]
+Codec: Motion JPEG [mjpeg]
+Profile: Baseline
+Duration: 00:00:10
+Width / Height: 160 x 120
+Sample Aspect Ratio: 1
+Display Aspect Ratio: 1.333
+On 16:9 TV: Bars left and right, 240 px each
+Picture Format: yuvj420p
+Framerate: 1
+
+== Thumbnail: v:0, seek 1 s, 320x320

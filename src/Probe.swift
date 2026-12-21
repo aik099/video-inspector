@@ -115,7 +115,9 @@ enum Probe {
 			: nil
 		guard let pick = still ?? sized.first ?? streams.indices.first else { return nil }
 
-		if ["mjpeg", "png"].contains(streams[pick]["codec_name"] as? String) {
+		// Only cover art is a still; a lone mjpeg stream is real video (camera clips)
+		let disposition = streams[pick]["disposition"] as? JSON ?? [:]
+		if pick == still || disposition["attached_pic"] as? Int == 1 {
 			return ThumbnailPlan(videoIndex: pick, seek: nil)
 		}
 		let format = root["format"] as? JSON ?? [:]
