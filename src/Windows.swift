@@ -42,7 +42,7 @@ final class Windows: NSObject, NSWindowDelegate {
 	}
 
 	@discardableResult
-	private func makeWindow(_ placement: Placement) -> Inspector {
+	private func makeWindow(_ placement: Placement) -> Entry {
 		let inspector = Inspector()
 		let content = NSHostingView(rootView: ContentView(inspector: inspector))
 		// No automatic sizing: a hosting controller (or these options) would overwrite the window's
@@ -69,7 +69,8 @@ final class Windows: NSObject, NSWindowDelegate {
 				window.setContentSize(NSSize(width: minWidth, height: content.height))
 			}
 		}
-		entries.append(Entry(window: window, inspector: inspector, minWidthUpdates: minWidthUpdates))
+		let entry = Entry(window: window, inspector: inspector, minWidthUpdates: minWidthUpdates)
+		entries.append(entry)
 
 		switch placement {
 		case .restored:
@@ -88,7 +89,7 @@ final class Windows: NSObject, NSWindowDelegate {
 		updateTitles()
 		Log.debug("window \(window.windowNumber) \(placement): \(window.tabbedWindows?.count ?? 1) tab(s), frame \(window.frame.size)")
 
-		return inspector
+		return entry
 	}
 
 	// Launch without files: one empty window
@@ -125,10 +126,9 @@ final class Windows: NSObject, NSWindowDelegate {
 		if let front, front.inspector.url == nil, !front.inspector.isBusy {
 			host = front
 		} else if let front {
-			host = Entry(window: front.window, inspector: makeWindow(.tab(of: front.window)))
+			host = makeWindow(.tab(of: front.window))
 		} else {
-			let inspector = makeWindow(.restored)
-			host = entries.first { $0.inspector === inspector }!
+			host = makeWindow(.restored)
 		}
 		host.inspector.load(queue.removeFirst())
 		openTabs(queue, next: host.window)
@@ -148,9 +148,13 @@ final class Windows: NSObject, NSWindowDelegate {
 		openTabs(queue, next: entry.window)
 	}
 
+	// Each tab goes right after the previous one: attaching all to one window reverses their order
 	private func openTabs(_ urls: [URL], next window: NSWindow) {
+		var previous = window
 		for url in urls {
-			makeWindow(.tab(of: window)).load(url)
+			let entry = makeWindow(.tab(of: previous))
+			entry.inspector.load(url)
+			previous = entry.window
 		}
 	}
 

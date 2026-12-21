@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [Semanti
 
 ## [Unreleased]
 
+### Fixed
+
+- Several files dropped on a window open as tabs in drop order, not reversed
+
 ## [1.0.0] - 2026-10-02
 
 ### Added
