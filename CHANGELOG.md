@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [Semanti
 ### Fixed
 
 - Several files dropped on a window open as tabs in drop order, not reversed
+- A file loading slowly no longer replaces the report of a file dropped after it
 
 ## [1.0.0] - 2026-10-02
 

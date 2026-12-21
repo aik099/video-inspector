@@ -12,6 +12,8 @@ final class Inspector: ObservableObject {
 	// Measured tab bar width; drives the window's minimum width
 	@Published var tabBarWidth: CGFloat = 0
 	private(set) var url: URL?
+	// Number of the latest load; results of an older, slower one are dropped
+	private var generation = 0
 
 	func load(_ url: URL) {
 		// No ffprobe: nothing can be read, so the error screen stays
@@ -27,6 +29,8 @@ final class Inspector: ObservableObject {
 		}
 		self.url = url
 		isBusy = true
+		generation += 1
+		let current = generation
 
 		DispatchQueue.global().async {
 			let rows = Probe.inspect(url)
@@ -38,6 +42,7 @@ final class Inspector: ObservableObject {
 				}
 			}
 			DispatchQueue.main.async {
+				guard current == self.generation else { return }
 				self.rows = rows
 				self.thumbnail = thumbnail
 				self.covers = covers
