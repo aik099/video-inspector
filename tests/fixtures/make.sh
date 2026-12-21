@@ -49,6 +49,12 @@ printf '1\n00:00:00,000 --> 00:00:00,900\nHello\n' > "$TMP/eng.srt"
 	-vf setsar=16/15 "${VIDEO[@]}" -an \
 	anamorphic.mkv
 
+# tall-pixels.mkv: 320x320 stored, SAR 9:16 → displays as 9:16 portrait; thumbnail keeps the display shape
+"${FF[@]}" \
+	-f lavfi -i "testsrc2=size=320x320:rate=25:duration=1" \
+	-vf setsar=9/16 "${VIDEO[@]}" -an \
+	tall-pixels.mkv
+
 # tags.mkv: 16:9 video (fills the screen) with file-level tags
 "${FF[@]}" \
 	-f lavfi -i "testsrc2=size=320x180:rate=25:duration=1" \

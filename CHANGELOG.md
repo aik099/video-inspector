@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [Semanti
 - Several files dropped on a window open as tabs in drop order, not reversed
 - A file loading slowly no longer replaces the report of a file dropped after it
 - Motion JPEG videos (common for camera clips) get their thumbnail from 10% in, not from the first frame
+- Thumbnails of anamorphic video (non-square pixels, e.g. DVD rips) keep the displayed shape instead of looking squeezed
 
 ## [1.0.0] - 2026-10-02
 

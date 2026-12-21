@@ -131,7 +131,8 @@ enum Probe {
 		if let seek = plan.seek { args += ["-ss", String(seek)] }
 		args += [
 			"-i", url.path, "-map", "0:v:\(plan.videoIndex)", "-an", "-sn",
-			"-vf", "scale=-2:320,crop='min(iw,320)':320", "-frames:v", "1",
+			// First to display shape: anamorphic video (non-square pixels) would look squeezed
+			"-vf", "scale='trunc(iw*sar/2)*2':ih,setsar=1,scale=-2:320,crop='min(iw,320)':320", "-frames:v", "1",
 			"-f", "image2pipe", "-vcodec", "png", "-",
 		]
 		let png = Shell.run("ffmpeg", args)
