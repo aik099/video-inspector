@@ -4,8 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [Semanti
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
 ### Added
 
+- Update check: a link to the download page appears when a newer version is out. Checks GitHub weekly (can be turned off in the app menu) or on "Check for Updates…"
 - "Rotation" row for videos stored rotated, like portrait phone clips
 
 ### Fixed
