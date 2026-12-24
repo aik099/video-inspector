@@ -2,18 +2,21 @@
 # Builds build/Video Inspector.app without Xcode; exits non-zero on any failure
 # Usage: ./build.sh              arm64 (Apple Silicon) only
 #        ./build.sh --universal  arm64 + x86_64 (Intel)
-# VERSION env sets the app version (default 1.0), e.g. VERSION=1.2.0 ./build.sh
+# VERSION env sets the app version (default: latest release in CHANGELOG.md), e.g. VERSION=1.2.0 ./build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
 APP="build/Video Inspector.app"
 ARCHS=(arm64)
-VERSION="${VERSION:-1.0}"
 
 fail() {
 	echo "error: $*" >&2
 	exit 1
 }
+
+# First "## [1.2.0]" heading; same format as releases, so the update check compares like with like
+VERSION="${VERSION:-$(sed -nE 's/^## \[([0-9.]+)\].*/\1/p' CHANGELOG.md | head -1)}"
+[ -n "$VERSION" ] || fail "no released version found in CHANGELOG.md"
 
 case "${1:-}" in
 	"") ;;

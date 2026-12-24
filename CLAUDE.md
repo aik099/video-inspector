@@ -8,7 +8,7 @@ Video Inspector — small macOS (14+) SwiftUI app: drop a video file, see its `f
 
 ## Commands
 
-- Build: `./build.sh` (arm64) or `./build.sh --universal` (arm64 + x86_64, compiled in parallel, joined with `lipo`) → `build/Video Inspector.app`. `VERSION=1.2.0 ./build.sh` sets `CFBundleShortVersionString` (default `1.0`). Any failure prints `error: …` to stderr and exits 1. Also forgets remembered window frames/state, so each build starts at the default window size. `Info.plist` is written inline by `build.sh` — edit metadata there.
+- Build: `./build.sh` (arm64) or `./build.sh --universal` (arm64 + x86_64, compiled in parallel, joined with `lipo`) → `build/Video Inspector.app`. `VERSION=1.2.0 ./build.sh` sets `CFBundleShortVersionString` (default: latest release in `CHANGELOG.md`). Any failure prints `error: …` to stderr and exits 1. Also forgets remembered window frames/state, so each build starts at the default window size. `Info.plist` is written inline by `build.sh` — edit metadata there.
 - Run: `open "build/Video Inspector.app"` or `open -a "build/Video Inspector.app" <files>`.
 - Relaunch for testing: quit, then wait for the process to exit before opening files — opening during shutdown hands the files to the dying instance and no window appears:
   `osascript -e 'quit app "Video Inspector"'; while pgrep -f "Video Inspector.app" >/dev/null; do sleep 0.2; done`
@@ -34,7 +34,7 @@ Video Inspector — small macOS (14+) SwiftUI app: drop a video file, see its `f
 - `Views.swift` — start screen (`ContentUnavailableView` + `TVGuideView`; replaced by an error when ffprobe is missing), report: segmented tabs (only kinds present, counts like "Audio (2)") over `ScrollView` + `GroupBox` cards with a two-column `Grid`. `Form(.grouped)` was dropped: its inner inset scrolls with content. `FfmpegMissingView` sits in place of the thumbnail; covers show "No preview".
 - `Format.swift` — duration/bitrate/size/ratio; `tvFit` = bars on a 1920×1080 screen (±2 % of 16:9 counts as full screen).
 - `Shell.swift` — tool lookup and `run` (returns empty `Data` on failure, `nil` when the tool was killed after the 60 s timeout). `Log.swift` — opt-in file log.
-- `Updates.swift` — latest GitHub release vs. `CFBundleShortVersionString`: weekly at launch (menu toggle, default `CheckForUpdatesWeekly`) or from the app menu (answers with an alert). Latest version kept in defaults, so `UpdateLink` (start screen, bottom bar) stays between checks. Local builds are version `1.0`, so they show the link; use `VERSION=…` to avoid it.
+- `Updates.swift` — latest GitHub release vs. `CFBundleShortVersionString`: weekly at launch (menu toggle, default `CheckForUpdatesWeekly`) or from the app menu (answers with an alert). Latest version kept in defaults, so `UpdateLink` (start screen, bottom bar) stays between checks. To see the link locally, build with an older `VERSION`, e.g. `VERSION=1.0.0`.
 
 ## Docs and media
 

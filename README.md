@@ -47,7 +47,7 @@ Only the Xcode Command Line Tools are needed (`xcode-select --install`):
 open "build/Video Inspector.app"
 ```
 
-The script exits non-zero if anything fails. `VERSION=1.2.0 ./build.sh` sets the app version (default `1.0`). GitHub Actions builds on every push and attaches the app to each published release.
+The script exits non-zero if anything fails. `VERSION=1.2.0 ./build.sh` sets the app version (default: the latest release in `CHANGELOG.md`). GitHub Actions builds on every push and attaches the app to each published release.
 
 ## Tests
 
