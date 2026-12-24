@@ -96,9 +96,12 @@ struct StartView: View {
 					} description: {
 						Text("Press ⌘O or drag & drop a video file to this window.\nPress ⌘T to inspect another file in a new tab.")
 					} actions: {
-						OpenButton(inspector: inspector)
-							.controlSize(.large)
-						UpdateLink()
+						// Stacked: actions are laid out side by side otherwise
+						VStack(spacing: 12) {
+							OpenButton(inspector: inspector)
+								.controlSize(.large)
+							UpdateLink()
+						}
 					}
 				} else {
 					// Nothing can be opened: error replaces the open prompt
