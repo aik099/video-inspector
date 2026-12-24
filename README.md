@@ -22,6 +22,8 @@ Drop a video on the window or the Dock icon, or press `Command`+`O`.
 
 Each GitHub release has the universal app attached (`Video-Inspector-<version>.zip`). The app is ad-hoc signed, not notarized, so macOS blocks the first launch: open System Settings → Privacy & Security and click "Open Anyway" (or run `xattr -d com.apple.quarantine "Video Inspector.app"`).
 
+The app asks GitHub once a week whether a newer version is out and, if so, shows a link to it; nothing is downloaded by itself. To turn this off, uncheck "Check for Updates Weekly" in the app menu.
+
 ## Requirements
 
 - macOS 14 or later

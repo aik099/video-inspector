@@ -4,11 +4,16 @@ import SwiftUI
 @main
 struct VideoInspectorApp: App {
 	@NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+	@AppStorage(Updates.automaticKey) private var checksWeekly = true
 
 	var body: some Scene {
 		// Windows are made by `Windows` (AppKit); this scene only carries the menu commands
 		Settings { EmptyView() }
 			.commands {
+				CommandGroup(after: .appInfo) {
+					Button("Check for Updates…") { Updates.shared.checkNow() }
+					Toggle("Check for Updates Weekly", isOn: $checksWeekly)
+				}
 				CommandGroup(replacing: .appSettings) {}
 				CommandGroup(replacing: .newItem) {
 					Button("New Window") { Windows.shared.newWindow() }
@@ -30,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	// Launched with files: `application(_:open:)` has already made the window
 	func applicationDidFinishLaunching(_ notification: Notification) {
 		Windows.shared.ensureWindow()
+		Updates.shared.checkIfDue()
 	}
 
 	// Files dropped on the Dock icon or opened via "Open With"

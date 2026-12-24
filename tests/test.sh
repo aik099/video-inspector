@@ -17,7 +17,7 @@ done
 
 mkdir -p build
 # UI files (App, Views, Windows, Inspector) stay out: tests cover the model only
-swiftc -O tests/main.swift src/{Probe,Format,Shell,Log,ReportLayout}.swift -o build/tests \
+swiftc -O tests/main.swift src/{Probe,Format,Shell,Log,ReportLayout,Updates}.swift -o build/tests \
 	|| fail "test compilation failed"
 echo "ffprobe: $(ffprobe -version | head -1)"
 build/tests "$PWD" "$@"

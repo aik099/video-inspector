@@ -98,6 +98,7 @@ struct StartView: View {
 					} actions: {
 						OpenButton(inspector: inspector)
 							.controlSize(.large)
+						UpdateLink()
 					}
 				} else {
 					// Nothing can be opened: error replaces the open prompt
@@ -165,6 +166,17 @@ struct HoverLink: View {
 		// No initial focus ring, like the app's buttons
 		.focusable(false)
 		.onHover { hover.isHovered = $0 }
+	}
+}
+
+// Shown only when a newer version is out
+struct UpdateLink: View {
+	@ObservedObject private var updates = Updates.shared
+
+	var body: some View {
+		if let version = updates.available {
+			HoverLink(title: "Version \(version) is available", url: Updates.releasePage)
+		}
 	}
 }
 
@@ -403,6 +415,8 @@ struct BottomBar: View {
 		HStack(spacing: 8) {
 			iconButton("minus", help: "Clear", action: inspector.clear)
 			iconButton("arrow.clockwise", help: "Reload", action: inspector.reload)
+			Spacer()
+			UpdateLink()
 			Spacer()
 			OpenButton(inspector: inspector)
 		}

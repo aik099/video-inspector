@@ -100,6 +100,13 @@ for ext in ["jpg", "png", "mp3", "txt", "srt"] {
 	check(!URL(fileURLWithPath: "a.\(ext)").isVideoFile, "\(ext) is not video")
 }
 
+check(Updates.isNewer("1.10.0", than: "1.9.0"), "1.10.0 is newer than 1.9.0")
+check(!Updates.isNewer("1.1.0", than: "1.1.0"), "same version isn't newer")
+check(!Updates.isNewer("1.0.0", than: "1.1.0"), "older version isn't newer")
+check(Updates.version(fromRelease: Data(#"{"tag_name": "1.2.0"}"#.utf8)) == "1.2.0", "version from tag")
+check(Updates.version(fromRelease: Data(#"{"tag_name": "v1.2.0"}"#.utf8)) == "1.2.0", "version from v-tag")
+check(Updates.version(fromRelease: Data(#"{"message": "API rate limit exceeded"}"#.utf8)) == nil, "GitHub error isn't a version")
+
 // Not a video despite its extension
 let damaged = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mkv")
 try! Data("not a video".utf8).write(to: damaged)
