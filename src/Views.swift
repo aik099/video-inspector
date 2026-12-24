@@ -15,6 +15,18 @@ struct ContentView: View {
 			if inspector.isBusy {
 				ProgressView()
 					.frame(maxWidth: .infinity, maxHeight: .infinity)
+			} else if let failure = inspector.failure {
+				VStack(spacing: 0) {
+					ContentUnavailableView {
+						emptyStateTitle(failure.title, symbol: "exclamationmark.triangle", tint: .orange)
+					} description: {
+						Text(failure.message)
+							.textSelection(.enabled)
+					}
+					.frame(maxHeight: .infinity)
+					Divider()
+					BottomBar(inspector: inspector)
+				}
 			} else if inspector.rows.isEmpty {
 				StartView(inspector: inspector)
 			} else {
@@ -110,14 +122,15 @@ struct StartView: View {
 		}
 		.frame(maxWidth: .infinity)
 	}
+}
 
-	private func emptyStateTitle(_ title: String, symbol: String, tint: Color) -> some View {
-		VStack(spacing: 12) {
-			Image(systemName: symbol)
-				.font(.system(size: 48))
-				.foregroundStyle(tint)
-			Text(title)
-		}
+// Shared by the start screen and the error screens
+private func emptyStateTitle(_ title: String, symbol: String, tint: Color) -> some View {
+	VStack(spacing: 12) {
+		Image(systemName: symbol)
+			.font(.system(size: 48))
+			.foregroundStyle(tint)
+		Text(title)
 	}
 }
 

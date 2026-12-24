@@ -17,7 +17,7 @@ func check(_ condition: Bool, _ message: @autoclosure () -> String) {
 
 // Text version of what the UI shows: tabs, cards, rows, thumbnail and cover previews
 func snapshot(_ url: URL) -> String {
-	let layout = ReportLayout(rows: Probe.inspect(url))
+	let layout = ReportLayout(rows: try! Probe.inspect(url))
 	var lines = ["== Tabs: " + layout.tabs.map(layout.label(for:)).joined(separator: ", ")]
 	lines.append("[file] \(layout.fileName)")
 	for tab in layout.tabs {
@@ -99,6 +99,23 @@ for ext in ["mkv", "MKV", "avi", "mp4", "mov", "ts", "webm", "m2ts", "vob", "rmv
 for ext in ["jpg", "png", "mp3", "txt", "srt"] {
 	check(!URL(fileURLWithPath: "a.\(ext)").isVideoFile, "\(ext) is not video")
 }
+
+// Not a video despite its extension
+let damaged = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mkv")
+try! Data("not a video".utf8).write(to: damaged)
+do {
+	_ = try Probe.inspect(damaged)
+	check(false, "unreadable file is reported as an error")
+} catch {
+	check((error as? Probe.Failure)?.title == "Can't Read Video File", "unreadable file's error title")
+}
+try? FileManager.default.removeItem(at: damaged)
+
+// A named pipe nobody writes to: ffprobe waits on it forever, like on a stalled network drive
+let pipe = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mkv")
+check(mkfifo(pipe.path, 0o600) == 0, "test pipe created")
+check(Shell.run("ffprobe", [pipe.path], timeout: 1) == nil, "stuck tool is stopped after the timeout")
+try? FileManager.default.removeItem(at: pipe)
 
 if update {
 	print("snapshots updated; review with git diff tests/expected")

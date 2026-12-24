@@ -4,6 +4,7 @@ import AppKit
 // ObservableObject instead of @State: Command Line Tools lack the SwiftUI macro plugin
 final class Inspector: ObservableObject {
 	@Published private(set) var rows: [Row] = []
+	@Published private(set) var failure: Probe.Failure?
 	@Published private(set) var thumbnail: NSImage?
 	@Published private(set) var covers: [Int: NSImage] = [:]
 	@Published private(set) var isBusy = false
@@ -33,8 +34,15 @@ final class Inspector: ObservableObject {
 		let current = generation
 
 		DispatchQueue.global().async {
-			let rows = Probe.inspect(url)
-			let thumbnail = Probe.thumbnail(url)
+			var rows: [Row] = []
+			var failure: Probe.Failure?
+			var thumbnail: NSImage?
+			do {
+				rows = try Probe.inspect(url)
+				thumbnail = Probe.thumbnail(url)
+			} catch {
+				failure = error as? Probe.Failure
+			}
 			var covers: [Int: NSImage] = [:]
 			for row in rows {
 				if case .section(.cover) = row.kind, let stream = row.stream {
@@ -44,6 +52,7 @@ final class Inspector: ObservableObject {
 			DispatchQueue.main.async {
 				guard current == self.generation else { return }
 				self.rows = rows
+				self.failure = failure
 				self.thumbnail = thumbnail
 				self.covers = covers
 				self.isBusy = false
@@ -59,6 +68,7 @@ final class Inspector: ObservableObject {
 	func clear() {
 		url = nil
 		rows = []
+		failure = nil
 		thumbnail = nil
 		covers = [:]
 		tabBarWidth = 0

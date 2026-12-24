@@ -24,8 +24,11 @@ enum Shell {
 			.first { FileManager.default.isExecutableFile(atPath: $0) }
 	}
 
-	// Returns stdout; empty when the tool is missing or fails to start
-	static func run(_ tool: String, _ args: [String]) -> Data {
+	// Generous: slow network drives are fine, a stalled one isn't waited for forever
+	static let timeout = 60
+
+	// Returns stdout; empty when the tool is missing or fails to start, nil when it was stopped after the timeout
+	static func run(_ tool: String, _ args: [String], timeout: Int = Shell.timeout) -> Data? {
 		guard let path = find(tool) else { return Data() }
 
 		let process = Process()
@@ -40,8 +43,19 @@ enum Shell {
 		} catch {
 			return Data()
 		}
-		let data = stdout.fileHandleForReading.readDataToEndOfFile()
-		process.waitUntilExit()
+		// Read on another thread: a tool stuck in a system call may not even die when killed
+		var data = Data()
+		let finished = DispatchSemaphore(value: 0)
+		DispatchQueue.global().async {
+			data = stdout.fileHandleForReading.readDataToEndOfFile()
+			process.waitUntilExit()
+			finished.signal()
+		}
+		guard finished.wait(timeout: .now() + .seconds(timeout)) == .success else {
+			Log.debug("\(tool) stopped after \(timeout) s: \(args.joined(separator: " "))")
+			kill(process.processIdentifier, SIGKILL)
+			return nil
+		}
 		return data
 	}
 }

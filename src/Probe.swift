@@ -69,15 +69,31 @@ extension URL {
 
 // Builds the report rows and thumbnail from ffprobe / ffmpeg output
 enum Probe {
-	static func inspect(_ url: URL) -> [Row] {
-		let output = Shell.run("ffprobe", [
+	// Shown instead of the report
+	struct Failure: Error {
+		let title: String
+		let message: String
+	}
+
+	static func inspect(_ url: URL) throws -> [Row] {
+		guard let output = Shell.run("ffprobe", [
 			"-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", url.path,
-		])
+		]) else {
+			throw Failure(
+				title: "ffprobe Didn't Respond",
+				message: "Reading “\(url.lastPathComponent)” took more than \(Shell.timeout) seconds. It may be on a slow or disconnected drive."
+			)
+		}
 		guard let root = try? JSONSerialization.jsonObject(with: output) as? JSON,
 			let format = root["format"] as? JSON
 		else {
-			let error = Shell.find("ffprobe") == nil ? "ffprobe not found. \(Shell.installHint)" : "Not a readable video file"
-			return [Row(kind: .field(label: "Error"), value: error)]
+			guard Shell.find("ffprobe") != nil else {
+				throw Failure(title: "ffprobe Not Found", message: Shell.installHint)
+			}
+			throw Failure(
+				title: "Can't Read Video File",
+				message: "ffprobe couldn't read “\(url.lastPathComponent)”. It may be damaged or not a video."
+			)
 		}
 		let streams = root["streams"] as? [JSON] ?? []
 
@@ -101,10 +117,9 @@ enum Probe {
 	}
 
 	static func thumbnailPlan(_ url: URL) -> ThumbnailPlan? {
-		let output = Shell.run("ffprobe", [
+		guard let output = Shell.run("ffprobe", [
 			"-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", "-select_streams", "v", url.path,
-		])
-		guard let root = try? JSONSerialization.jsonObject(with: output) as? JSON else { return nil }
+		]), let root = try? JSONSerialization.jsonObject(with: output) as? JSON else { return nil }
 		// Indices stay relative to all video streams, matching "-map 0:v:N"
 		let streams = root["streams"] as? [JSON] ?? []
 		let sized = streams.indices.filter {
@@ -135,20 +150,18 @@ enum Probe {
 			"-vf", "scale='trunc(iw*sar/2)*2':ih,setsar=1,scale=-2:320,crop='min(iw,320)':320", "-frames:v", "1",
 			"-f", "image2pipe", "-vcodec", "png", "-",
 		]
-		let png = Shell.run("ffmpeg", args)
-		return png.isEmpty ? nil : NSImage(data: png)
+		return Shell.run("ffmpeg", args).flatMap(NSImage.init(data:))
 	}
 }
 
 extension Probe {
 	// Full image of one cover-art stream, downscaled to at most 320 px
 	static func coverImage(_ url: URL, stream: Int) -> NSImage? {
-		let png = Shell.run("ffmpeg", [
+		Shell.run("ffmpeg", [
 			"-v", "quiet", "-i", url.path, "-map", "0:\(stream)",
 			"-vf", "scale='min(iw,320)':'min(ih,320)':force_original_aspect_ratio=decrease",
 			"-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-",
-		])
-		return png.isEmpty ? nil : NSImage(data: png)
+		]).flatMap(NSImage.init(data:))
 	}
 }
 
