@@ -2,6 +2,8 @@ name: Build
 
 on:
   push:
+    # Branches only: a release tag's commit is already built, and release.yml builds it again
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
