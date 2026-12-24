@@ -4,7 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [Semanti
 
 ## [Unreleased]
 
+### Added
+
+- "Rotation" row for videos stored rotated, like portrait phone clips
+
 ### Fixed
+
+- "Display Aspect Ratio" and "On 16:9 TV" take rotation into account: portrait phone clips no longer "fill the whole screen"
 
 - Several files dropped on a window open as tabs in drop order, not reversed
 - A file loading slowly no longer replaces the report of a file dropped after it

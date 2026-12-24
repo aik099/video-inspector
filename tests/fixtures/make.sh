@@ -55,6 +55,13 @@ printf '1\n00:00:00,000 --> 00:00:00,900\nHello\n' > "$TMP/eng.srt"
 	-vf setsar=9/16 "${VIDEO[@]}" -an \
 	tall-pixels.mkv
 
+# rotated.mov: portrait phone clip, stored as 320x180 landscape + "rotate 90° clockwise" → bars left/right
+"${FF[@]}" \
+	-f lavfi -i "testsrc2=size=320x180:rate=25:duration=1" \
+	"${VIDEO[@]}" -an \
+	"$TMP/landscape.mov"
+"${FF[@]}" -display_rotation -90 -i "$TMP/landscape.mov" -c copy rotated.mov
+
 # tags.mkv: 16:9 video (fills the screen) with file-level tags
 "${FF[@]}" \
 	-f lavfi -i "testsrc2=size=320x180:rate=25:duration=1" \
@@ -82,4 +89,4 @@ printf '1\n00:00:00,000 --> 00:00:00,900\nHello\n' > "$TMP/eng.srt"
 	-c:a aac -b:a 32k -ac 1 \
 	audio-only.mkv
 
-ls -la ./*.mkv ./*.avi
+ls -la ./*.mkv ./*.avi ./*.mov

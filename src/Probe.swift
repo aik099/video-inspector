@@ -209,9 +209,16 @@ private struct Report {
 		if let width = stream["width"], let height = stream["height"] {
 			add("Width / Height", "\(width) x \(height)")
 		}
+		let rotation = clockwiseRotation(stream)
+		if rotation != 0 { add("Rotation", "\(rotation)° clockwise") }
 		add("Sample Aspect Ratio", Format.ratio(stream["sample_aspect_ratio"] as? String, separator: ":"))
-		add("Display Aspect Ratio", Format.ratio(stream["display_aspect_ratio"] as? String, separator: ":"))
-		if section == .video, let dar = displayAspect(stream) {
+		// ffprobe's ratio is before rotation; a quarter turn swaps its sides
+		let isSideways = rotation % 180 == 90
+		var displayRatio = stream["display_aspect_ratio"] as? String
+		if isSideways { displayRatio = displayRatio?.split(separator: ":").reversed().joined(separator: ":") }
+		add("Display Aspect Ratio", Format.ratio(displayRatio, separator: ":"))
+		if section == .video, let stored = displayAspect(stream) {
+			let dar = isSideways ? 1 / stored : stored
 			add("On 16:9 TV", Format.tvFit(dar))
 		}
 		add("Picture Format", stream["pix_fmt"])
@@ -237,7 +244,15 @@ private struct Report {
 		rows.append(Row(kind: .field(label: label), value: text))
 	}
 
-	// display_aspect_ratio when present, else width ÷ height × sample aspect ratio
+	// Degrees (0..<360) a player turns the picture; phones store portrait video as landscape + rotation.
+	// ffprobe counts counterclockwise: -90 is a quarter turn clockwise
+	private func clockwiseRotation(_ stream: JSON) -> Int {
+		let sideData = stream["side_data_list"] as? [JSON] ?? []
+		let rotation = sideData.compactMap { $0["rotation"] as? Int }.first ?? 0
+		return ((-rotation % 360) + 360) % 360
+	}
+
+	// Before rotation: display_aspect_ratio when present, else width ÷ height × sample aspect ratio
 	private func displayAspect(_ stream: JSON) -> Double? {
 		if let dar = Format.value(stream["display_aspect_ratio"] as? String, separator: ":") { return dar }
 		guard let width = stream["width"] as? Int, let height = stream["height"] as? Int, height > 0 else { return nil }

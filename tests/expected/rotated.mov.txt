@@ -1,0 +1,27 @@
+== Tabs: General, Video
+[file] rotated.mov
+
+== General
+Media Type: Video
+Mime Type: video/quicktime
+Format: QuickTime / MOV [mov,mp4,m4a,3gp,3g2,mj2]
+Duration: 00:00:01
+Bitrate: 73 Kbps
+File Size: 9 KB
+
+== Video
+[Video [0:0]]
+Codec: H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 [h264]
+Profile: High
+Duration: 00:00:01
+Width / Height: 320 x 180
+Rotation: 90° clockwise
+Sample Aspect Ratio: 1
+Display Aspect Ratio: 0.562
+On 16:9 TV: Bars left and right, 656 px each
+Picture Format: yuv420p
+Framerate: 25
+Bitrate: 64 Kbps
+Default: true
+
+== Thumbnail: v:0, seek 0 s, 180x320
